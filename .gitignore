@@ -4,14 +4,14 @@ __pycache__/
 *.py[cod]
 
 # Build output (regenerate with scripts/build.py)
-library.json
-assets/data/library.js
-assets/dist/
-index.html
-admin.html
-sw.js
-media/
-.build-state.json
+/library.json
+/assets/data/library.js
+/assets/dist/
+/index.html
+/admin.html
+/sw.js
+/media/
+/.build-state.json
 
 # Runtime state
 .cache/
