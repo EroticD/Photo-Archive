@@ -4,6 +4,8 @@ A flat-file archive for photographs: image files in folders on disk, one build s
 
 Released under the GNU General Public License v3 or later — see [Licence](#licence).
 
+**Demo:** <https://eroticd.github.io/Photo-Archive/> — the public site built from the demo album, served by GitHub Pages. The admin part needs Python and a writable disk, so it is not part of the demo.
+
 - A justified grid that adapts to the window width, with two views: **Plate** and **Contact sheet**
 - **New photos first**: sorted by when the file arrived in the folder, then by photo date
 - Photo viewer with a filmstrip, keyboard navigation, deep links and download

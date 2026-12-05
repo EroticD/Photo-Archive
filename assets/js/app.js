@@ -1034,7 +1034,8 @@ python3 scripts/build.py</pre>
     window.addEventListener("load", () => {
       // Register when idle: the installation must not compete with LCP.
       whenIdle(() => {
-        navigator.serviceWorker.register("/sw.js").catch(() => {
+        // Relative path: the site also runs from a subdirectory (GitHub Pages).
+        navigator.serviceWorker.register("sw.js").catch(() => {
           /* without a service worker the page works as before */
         });
       });
