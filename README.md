@@ -330,6 +330,19 @@ The unit assumes the project lives in `/srv/photo-archive` and runs as the syste
 
 If you do not want the admin part, the public site can still be served as pure static files, as described under “Hosting”. Build with `scripts/build.py` and copy `index.html`, `assets/`, `media/`, `library.json` and `pages/` to the server. The app is entirely optional.
 
+## Demo
+
+The demo at <https://eroticd.github.io/Photo-Archive/> is the public site built from `photos/demo/` and published to the `gh-pages` branch. GitHub Pages serves that branch as-is — no build step runs on GitHub — so the branch holds only generated files: `index.html`, `library.json`, `sw.js`, `assets/` and `media/`.
+
+Refresh it after changing anything the build touches:
+
+```bash
+scripts/publish_demo.sh          # builds and force-pushes gh-pages
+scripts/publish_demo.sh origin   # or an explicit remote
+```
+
+The admin part needs Python and a writable disk, so it is not part of the demo. To try the upload and editing flow, run the app locally (see “Uploading photos”).
+
 ## Licence
 
 The source code is released under the **GNU General Public License, version 3 or later** (GPL-3.0-or-later). The full text is in [`LICENSE`](LICENSE).
