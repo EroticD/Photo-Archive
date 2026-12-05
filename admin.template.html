@@ -1,0 +1,333 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later
+     Copyright (C) 2026 Photo Archive contributors -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin — Photo Archive</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#121110">
+<link rel="icon" href="{{asset:assets/brand/favicon.ico}}" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="{{asset:assets/brand/favicon-32.png}}">
+<link rel="apple-touch-icon" sizes="180x180" href="{{asset:assets/brand/apple-touch-icon.png}}">
+<link rel="preload" href="assets/fonts/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{asset:assets/css/style.css}}">
+<link rel="stylesheet" href="{{asset:assets/css/admin.css}}">
+</head>
+<body class="adm">
+<a class="skip" href="#adm-main">Skip to content</a>
+
+<header class="bar adm-bar">
+  <div class="bar-inner">
+    <a class="brand adm-brand" href="/" id="adm-brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name" id="adm-brand-name">Photo Archive</span>
+      <span class="brand-count">Admin</span>
+    </a>
+    <div class="adm-bar-tools">
+      <span class="adm-user" id="adm-user" hidden></span>
+      <a class="adm-tool-link" href="/">To the archive</a>
+      <button class="adm-logout" id="logout" type="button" hidden>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4H5.5A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H12"/><path d="M9 10h8M14 7l3 3-3 3"/></svg>
+        <span>Log out</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="adm-main" id="adm-main" tabindex="-1">
+
+  <div class="adm-boot" id="boot-view">
+    <p class="adm-kicker">Admin</p>
+    <p class="adm-boot-text">Loading …</p>
+  </div>
+
+  <section class="adm-login" id="login-view" aria-labelledby="login-title" hidden>
+    <p class="adm-kicker">Admin</p>
+    <h1 id="login-title">Log in</h1>
+    <p class="lede">From here you upload, tag and publish photos to the archive. Log in with the account you have been given.</p>
+
+    <form class="adm-login-form" id="login-form" novalidate>
+      <label class="adm-field" for="email">
+        <span>Email</span>
+        <input class="adm-input" id="email" name="email" type="email" autocomplete="username" inputmode="email"
+               spellcheck="false" autocapitalize="off" placeholder="you@example.com" required>
+      </label>
+      <label class="adm-field" for="password">
+        <span>Password</span>
+        <input class="adm-input" id="password" name="password" type="password" autocomplete="current-password" required>
+      </label>
+      <p class="adm-error" id="login-error" role="alert" hidden></p>
+      <button class="adm-btn adm-btn-primary adm-btn-wide" id="login-btn" type="submit">Log in</button>
+    </form>
+
+    <p class="adm-hint">Accounts are created by the owner of the archive. If you do not have access, get in touch.</p>
+  </section>
+
+  <div class="adm-app" id="app-view" hidden>
+    <header class="adm-head">
+      <div class="adm-head-main">
+        <p class="adm-kicker">Upload and tagging</p>
+        <h1>Add photos</h1>
+        <p class="lede">Choose an album, drop the files in and write a title, description, tags and place. Everything is saved in the pending queue — the photos only become part of the archive when you publish them.</p>
+      </div>
+      <dl class="facts adm-facts">
+        <div>
+          <dt>In the queue</dt>
+          <dd id="stat-pending">0</dd>
+        </div>
+        <div>
+          <dt>Published this session</dt>
+          <dd id="stat-published">0</dd>
+        </div>
+      </dl>
+    </header>
+
+    <nav class="adm-tabs" aria-label="Admin sections" role="tablist">
+      <button class="adm-tab is-active" id="tab-upload" type="button" role="tab" aria-selected="true" aria-controls="pane-upload" data-pane="upload">Upload</button>
+      <button class="adm-tab" id="tab-library" type="button" role="tab" aria-selected="false" aria-controls="pane-library" data-pane="library">
+        Library <span class="adm-count" id="lib-count">0</span>
+      </button>
+    </nav>
+
+    <div class="adm-pane" id="pane-upload" role="tabpanel" aria-labelledby="tab-upload">
+    <section class="adm-upload" aria-labelledby="upload-title">
+      <div class="adm-upload-head">
+        <h2 id="upload-title">Upload</h2>
+        <label class="adm-select" for="album">
+          <span>Album</span>
+          <span class="adm-select-wrap">
+            <select id="album"></select>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 8l4 4 4-4"/></svg>
+          </span>
+        </label>
+      </div>
+
+      <label class="adm-drop" id="drop" for="file">
+        <svg class="adm-drop-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 16V4"/><path d="M7 9l5-5 5 5"/>
+          <path d="M4 15.5v2A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5v-2"/>
+        </svg>
+        <span class="adm-drop-title">Drop the photos here</span>
+        <span class="adm-drop-sub">or <span class="adm-drop-pick">choose files</span> — JPEG, PNG, WebP or TIFF, up to 80&nbsp;MB per photo</span>
+        <input class="adm-file-input" id="file" type="file" multiple
+               accept="image/jpeg,image/png,image/webp,image/tiff,.jpg,.jpeg,.png,.webp,.tif,.tiff">
+      </label>
+
+      <p class="adm-upload-summary" id="upload-summary" role="status" aria-live="polite" hidden></p>
+      <ul class="adm-uploads" id="uploads"></ul>
+    </section>
+
+    <section class="adm-pending" aria-labelledby="pending-title">
+      <div class="adm-section-head">
+        <h2 id="pending-title">Pending queue <span class="adm-count" id="pending-count">0</span></h2>
+        <button class="adm-btn" id="publish-all" type="button" hidden>Publish all</button>
+      </div>
+      <p class="adm-empty" id="pending-empty">No photos waiting. Upload something above and it will appear here.</p>
+      <div class="adm-cards" id="pending"></div>
+    </section>
+
+    <section class="adm-receipts" id="receipts-section" aria-labelledby="receipts-title" hidden>
+      <div class="adm-section-head">
+        <h2 id="receipts-title">Published <span class="adm-count" id="receipts-count">0</span></h2>
+        <button class="adm-linklike" id="clear-receipts" type="button">Clear the list</button>
+      </div>
+      <ul class="adm-receipt-list" id="receipts"></ul>
+    </section>
+    </div>
+
+    <div class="adm-pane" id="pane-library" role="tabpanel" aria-labelledby="tab-library" hidden>
+      <div class="lib-bar">
+        <label class="lib-search">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M13 13l4 4"/></svg>
+          <input id="lib-q" type="search" placeholder="Search title, tag, place or filename" autocomplete="off" spellcheck="false">
+        </label>
+
+        <label class="adm-select" for="lib-album">
+          <span>Album</span>
+          <span class="adm-select-wrap">
+            <select id="lib-album"></select>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 8l4 4 4-4"/></svg>
+          </span>
+        </label>
+
+        <label class="adm-select" for="lib-filter">
+          <span>Show</span>
+          <span class="adm-select-wrap">
+            <select id="lib-filter">
+              <option value="all">All</option>
+              <option value="visible">Visible</option>
+              <option value="only">Hidden</option>
+            </select>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 8l4 4 4-4"/></svg>
+          </span>
+        </label>
+      </div>
+
+      <p class="lib-status" id="lib-status" role="status" aria-live="polite">Loading …</p>
+      <div class="lib-grid" id="lib-grid"></div>
+      <p class="adm-empty" id="lib-empty" hidden>No photos match the search.</p>
+      <div class="lib-sentinel" id="lib-sentinel" aria-hidden="true"></div>
+    </div>
+
+  </div>
+</main>
+
+<footer class="foot adm-foot">
+  <p>Changes to the queue are saved automatically. Published photos are built into the archive.</p>
+  <p class="adm-foot-right">Photo Archive admin</p>
+</footer>
+
+<p class="sr-only" id="live" aria-live="polite"></p>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<dialog class="adm-dialog" id="confirm" aria-labelledby="confirm-title">
+  <form method="dialog" class="adm-dialog-form">
+    <h2 id="confirm-title">Delete the photo?</h2>
+    <p id="confirm-text"></p>
+    <div class="adm-dialog-actions">
+      <button class="adm-btn" id="confirm-cancel" type="button">Cancel</button>
+      <button class="adm-btn adm-btn-danger" id="confirm-ok" type="button">Delete</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="adm-dialog lib-editor" id="lib-editor" aria-labelledby="lib-editor-title">
+  <div class="lib-editor-form">
+    <header class="lib-editor-head">
+      <img class="lib-editor-thumb" id="lib-editor-thumb" alt="" width="480" height="320" decoding="async">
+      <div class="lib-editor-id">
+        <p class="lib-editor-kicker" id="lib-editor-album"></p>
+        <h2 id="lib-editor-title">Photo details</h2>
+        <p class="lib-editor-file" id="lib-editor-file"></p>
+      </div>
+      <button class="icon-btn lib-editor-close" id="lib-editor-close" type="button" aria-label="Close">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>
+      </button>
+    </header>
+
+    <div class="lib-editor-fields">
+      <label class="adm-field">
+        <span>Title</span>
+        <input class="adm-input" id="lib-title" type="text" autocomplete="off" maxlength="300">
+      </label>
+      <label class="adm-field">
+        <span>Place</span>
+        <input class="adm-input" id="lib-place" type="text" autocomplete="off" maxlength="300">
+      </label>
+      <label class="adm-field">
+        <span>Tags</span>
+        <input class="adm-input" id="lib-tags" type="text" autocomplete="off" placeholder="northern lights, mountains, winter">
+      </label>
+      <label class="adm-field">
+        <span>Date</span>
+        <input class="adm-input" id="lib-date" type="date">
+      </label>
+      <label class="adm-field adm-field-wide">
+        <span>Description</span>
+        <textarea class="adm-input" id="lib-desc" rows="3" maxlength="4000"></textarea>
+      </label>
+    </div>
+
+    <p class="lib-warn" id="lib-warn" role="alert" hidden></p>
+
+    <footer class="lib-editor-foot">
+      <p class="lib-editor-status" id="lib-editor-status" role="status" aria-live="polite"></p>
+      <div class="lib-editor-actions">
+        <button class="adm-btn adm-btn-danger lib-delete" id="lib-delete" type="button">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 6h13M8 6V4h4v2M5.5 6l1 10h7l1-10"/><path d="M8.5 9v4M11.5 9v4"/></svg>
+          <span id="lib-delete-text">Delete</span>
+        </button>
+        <button class="adm-btn" id="lib-hide" type="button">Hide</button>
+        <button class="adm-btn adm-btn-primary" id="lib-save" type="button">Save</button>
+      </div>
+    </footer>
+  </div>
+</dialog>
+
+<template id="card-tpl">
+  <article class="adm-card">
+    <div class="adm-card-media">
+      <img alt="" width="480" height="320" loading="lazy">
+      <span class="adm-pill">Waiting</span>
+    </div>
+    <div class="adm-card-body">
+      <p class="adm-file">
+        <b class="adm-file-name"></b>
+        <span class="adm-file-meta"></span>
+      </p>
+
+      <label class="adm-field">
+        <span>Title</span>
+        <input class="adm-input" data-field="title" type="text" autocomplete="off" placeholder="e.g. Northern lights over the mountains">
+      </label>
+
+      <label class="adm-field">
+        <span>Description</span>
+        <textarea class="adm-input" data-field="description" rows="3" placeholder="Briefly about the subject, the light, the place …"></textarea>
+      </label>
+
+      <label class="adm-field">
+        <span>Tags</span>
+        <input class="adm-input" data-field="tags" type="text" autocomplete="off" placeholder="northern lights, mountains, winter">
+      </label>
+      <p class="adm-hint adm-hint-inline">Separate tags with commas.</p>
+      <ul class="adm-tagpreview" aria-hidden="true"></ul>
+
+      <label class="adm-field">
+        <span>Place</span>
+        <input class="adm-input" data-field="place" type="text" autocomplete="off" placeholder="e.g. Brighton, England">
+      </label>
+
+      <footer class="adm-card-foot">
+        <p class="adm-save" role="status" aria-live="polite">
+          <svg class="adm-save-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>
+          <span class="adm-save-text">Saved</span>
+        </p>
+        <div class="adm-card-actions">
+          <button class="adm-btn adm-btn-small" data-act="publish" type="button">Publish</button>
+          <button class="icon-btn adm-del" data-act="delete" type="button" aria-label="Delete the photo from the queue">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 6h13M8 6V4h4v2M5.5 6l1 10h7l1-10"/><path d="M8.5 9v4M11.5 9v4"/></svg>
+          </button>
+        </div>
+      </footer>
+    </div>
+  </article>
+</template>
+
+<template id="upload-tpl">
+  <li class="adm-upload-row">
+    <div class="adm-upload-line">
+      <span class="adm-upload-name"></span>
+      <span class="adm-upload-state"></span>
+    </div>
+    <div class="adm-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <span class="adm-progress-fill"></span>
+    </div>
+  </li>
+</template>
+
+<template id="receipt-tpl">
+  <li class="adm-receipt">
+    <img class="adm-receipt-thumb" alt="" width="480" height="320" loading="lazy">
+    <div class="adm-receipt-main">
+      <a class="adm-receipt-link" href="#">
+        <span class="adm-receipt-title"></span>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5"/></svg>
+      </a>
+      <p class="adm-receipt-meta"></p>
+      <ul class="adm-receipt-tags"></ul>
+    </div>
+  </li>
+</template>
+
+<noscript>
+  <p class="adm-noscript">The admin page requires JavaScript. Turn it on and reload the page.</p>
+</noscript>
+
+<script src="{{asset:assets/js/admin.js}}" defer></script>
+<script src="{{asset:assets/js/admin-library.js}}" defer></script>
+</body>
+</html>

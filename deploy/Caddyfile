@@ -1,0 +1,73 @@
+# Photo Archive – Caddy in front of the FastAPI app on 127.0.0.1:8080.
+#
+# Caddy fetches a TLS certificate automatically as soon as the domain points here
+# (an A record to the server's IP) and ports 80/443 are open.
+#
+# Static files (photos, fonts, JS/CSS, library.json) are served straight from disk
+# with sendfile – that gives a lower TTFB than going through Python. Only the API
+# goes to the app, which owns login, upload and publishing. `route` is used to
+# keep the order: the guards must be evaluated before file_server.
+#
+#   sudo cp deploy/Caddyfile /etc/caddy/Caddyfile
+#   caddy validate --config /etc/caddy/Caddyfile
+#   sudo systemctl reload caddy
+
+photos.example.com {
+	root * /srv/photo-archive
+	encode zstd gzip
+	# HTTP/3 (h3) needs Caddy 2.7 or newer; this one runs 2.6 from Ubuntu.
+
+	route {
+		# Secrets and source folders must never go out, whatever is in them.
+		@private path /users.json /.env* /.cache/* /scripts/* /uploads/* /server/* /deploy/* /docs/*
+		respond @private 404
+
+		# Only the API is owned by the app (login, upload, publishing).
+		@app path /api/*
+		handle @app {
+			reverse_proxy 127.0.0.1:8080 {
+				header_up X-Real-IP {remote_host}
+			}
+		}
+
+		# The admin page is plain HTML/JS; it can be served as a file.
+		handle /admin {
+			rewrite * /admin.html
+			header Cache-Control "no-store"
+			file_server
+		}
+
+		# The webp copies are immutable: the filename does not change, the content is final.
+		handle /media/* {
+			header Cache-Control "public, max-age=31536000, immutable"
+			file_server
+		}
+		handle /assets/fonts/* {
+			header Cache-Control "public, max-age=31536000, immutable"
+			file_server
+		}
+		# Hashed filenames from scripts/build.py: can be cached forever.
+		handle /assets/dist/* {
+			header Cache-Control "public, max-age=31536000, immutable"
+			file_server
+		}
+		handle /assets/* {
+			header Cache-Control "public, max-age=300"
+			file_server
+		}
+
+		# The originals are downloaded from the photo viewer – cache briefly, they are large.
+		handle /photos/* {
+			header Cache-Control "public, max-age=86400"
+			file_server
+		}
+
+		# Everything else: HTML, library.json and unknown paths (the client routes on #).
+		handle {
+			header Cache-Control "no-cache"
+			# No SPA fallback: the app routes on #, so unknown paths must return 404.
+			try_files {path} {path}/
+			file_server
+		}
+	}
+}

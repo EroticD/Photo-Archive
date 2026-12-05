@@ -1,0 +1,47 @@
+[Unit]
+Description=Photo Archive – website and upload API (FastAPI)
+Documentation=file:///srv/photo-archive/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=photo-archive
+Group=photo-archive
+WorkingDirectory=/srv/photo-archive
+
+# Session key (PHOTO_ARCHIVE_SECRET). Users live in users.json in the project root
+# and are created with `python3 -m server.users add …` – not as an environment
+# variable.
+EnvironmentFile=-/srv/photo-archive/.env
+Environment=PYTHONUNBUFFERED=1
+UMask=0022
+
+# --proxy-headers makes the app see https and the client IP behind Caddy/nginx,
+# so the session cookie gets Secure and rate limiting counts the right IP.
+ExecStart=/srv/photo-archive/.venv/bin/uvicorn server.app:app \
+    --host 127.0.0.1 --port 8080 \
+    --proxy-headers --forwarded-allow-ips=127.0.0.1
+
+Restart=always
+RestartSec=2
+TimeoutStopSec=30
+KillSignal=SIGINT
+
+# Hardening. The app must be able to write to photos/, media/, uploads/ and
+# .cache/, so ProtectSystem=full (not strict) and no ProtectHome.
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+PrivateDevices=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictNamespaces=yes
+SystemCallArchitectures=native
+ReadWritePaths=/srv/photo-archive
+
+[Install]
+WantedBy=multi-user.target

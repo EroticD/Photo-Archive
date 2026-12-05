@@ -1,0 +1,63 @@
+{
+ "title": "Demo",
+ "description": "Six generated placeholders. Replace this folder with your own photographs.",
+ "order": 1,
+ "photographer": "Your Name",
+ "license": "All rights reserved",
+ "photos": {
+  "ridge-lines.jpg": {
+   "title": "Ridge lines",
+   "tags": [
+    "landscape",
+    "mountains"
+   ],
+   "place": "North ridge",
+   "date": "2026-01-11T18:01:00"
+  },
+  "quiet-water.jpg": {
+   "title": "Quiet water",
+   "tags": [
+    "water",
+    "calm"
+   ],
+   "place": "Lake shore",
+   "date": "2026-02-12T18:02:00"
+  },
+  "evening-field.jpg": {
+   "title": "Evening field",
+   "tags": [
+    "field",
+    "evening"
+   ],
+   "place": "Valley floor",
+   "date": "2026-03-13T18:03:00"
+  },
+  "pale-morning.jpg": {
+   "title": "Pale morning",
+   "tags": [
+    "morning",
+    "mist"
+   ],
+   "place": "Hill top",
+   "date": "2026-04-14T18:04:00"
+  },
+  "long-shore.jpg": {
+   "title": "Long shore",
+   "tags": [
+    "coast",
+    "panorama"
+   ],
+   "place": "Coastline",
+   "date": "2026-05-15T18:05:00"
+  },
+  "winter-light.jpg": {
+   "title": "Winter light",
+   "tags": [
+    "winter",
+    "light"
+   ],
+   "place": "Frozen lake",
+   "date": "2026-06-16T18:06:00"
+  }
+ }
+}
