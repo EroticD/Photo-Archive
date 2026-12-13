@@ -26,6 +26,13 @@ cp index.html library.json sw.js "$stage/"
 mkdir -p "$stage/assets"
 cp -r assets/dist assets/brand assets/fonts "$stage/assets/"
 cp -r media "$stage/"
+
+# Valgfri skalademo: SCALE_COUNT=100000 legger et syntetisk katalog på /scale/.
+if [ -n "${SCALE_COUNT:-}" ] && [ "${SCALE_COUNT:-0}" != "0" ]; then
+  echo "Generating scale demo ($SCALE_COUNT photos) …"
+  python3 scripts/make_scale_demo.py --count "$SCALE_COUNT" --out "$stage/scale" --media-prefix ../media/demo
+fi
+
 touch "$stage/.nojekyll"
 
 cd "$stage"
