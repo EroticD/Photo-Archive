@@ -337,9 +337,18 @@ The demo at <https://eroticd.github.io/Photo-Archive/> is the public site built 
 Refresh it after changing anything the build touches:
 
 ```bash
-scripts/publish_demo.sh          # builds and force-pushes gh-pages
-scripts/publish_demo.sh origin   # or an explicit remote
+scripts/publish_demo.sh                # builds and force-pushes gh-pages
+scripts/publish_demo.sh origin         # or an explicit remote
+SCALE_COUNT=100000 scripts/publish_demo.sh   # also builds /scale/
 ```
+
+### Scale demo
+
+<https://eroticd.github.io/Photo-Archive/scale/> is a synthetic catalogue: 100 000 entries spread over five albums, all pointing at the six demo pictures. It exists to show how the grid, the album filter and the search behave when the archive is far larger than a portfolio — without shipping a hundred thousand files.
+
+Generate it locally with `python3 scripts/make_scale_demo.py --count 100000 --albums 5 --out scale` after a build. Measured on GitHub Pages (desktop, no throttling): first tiles after 2.2 s, `library.json` 2.8 MB gzipped (1.2 s), search across 100 000 entries 1.6 s, album switch under 10 ms, JavaScript heap 97 MB.
+
+One million entries is not practical here: the catalogue alone is about 600 MB of JSON (17 MB gzipped) and the browser tab ran out of memory while parsing it. A real archive of that size needs the catalogue split per album and the search moved to a server.
 
 The admin part needs Python and a writable disk, so it is not part of the demo. To try the upload and editing flow, run the app locally (see “Uploading photos”).
 
